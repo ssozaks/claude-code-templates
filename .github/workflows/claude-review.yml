@@ -16,7 +16,10 @@ permissions:
   actions: read
 
 concurrency:
-  group: claude-review-${{ github.event.pull_request.number || github.event.issue.number }}
+  # Only a run that will review joins the PR's group: a comment without @claude
+  # is skipped by the job's `if`, but it joined the workflow-level group first
+  # and cancelled the review in progress (webreka-otomasyon #525/#530, 2026-11-28).
+  group: claude-review-${{ github.event.pull_request.number || github.event.issue.number }}-${{ (github.event_name == 'pull_request' || contains(github.event.comment.body, '@claude')) && 'review' || github.run_id }}
   cancel-in-progress: true
 
 jobs:
